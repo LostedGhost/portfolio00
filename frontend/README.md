@@ -5,39 +5,45 @@ Site **100 % statique** (aucun backend) : React 19 + Vite + Tailwind 4 + GSAP/Sc
 
 ## Mettre le contenu à jour
 
-Toutes mes informations sont dans **`public/data/portfolio.js`** : identité, liens, photo, logo,
-textes, compétences, projets (avec leurs images), méthode, contact.
+Toutes mes informations sont dans **`public/data/portfolio.js`** ; le contenu reprend mon README de profil GitHub
+(`github.com/LostedGhost`) : identité, lignes tapées de l'accueil, « Qui suis-je ? », « En ce moment »,
+stack par domaine, projets phares, statistiques GitHub, méthode, contact.
 C'est un fichier JS brut (`window.PORTFOLIO = { … }`) chargé par `index.html` avant l'application,
-sans compilation. Les commentaires en tête du fichier listent les icônes, illustrations et couleurs possibles.
+sans compilation. Les commentaires en tête du fichier listent les icônes et couleurs d'accent possibles.
 
 - **Images** : déposez-les dans `public/images/` et indiquez `'/images/mon-fichier.webp'` (ou une URL https).
-- **Captures d'un projet** : `images: ['/images/suivicm-1.webp', …]` → un carrousel apparaît sur la carte.
-- **Lien d'un projet** : `link.href` (externe) ou `link.ask` (ouvre le formulaire prérempli).
-- **Mots surlignés** dans l'intro : entourez-les d'astérisques, `*développeur fullstack*`.
+- **Photo** : `site.photo` remplace la fenêtre `whoami` de la section « Qui suis-je ? ».
+- **Projet** : `metrics` (chiffres animés), `notes` (mentions ✓), `tags`, `links` (le premier est le bouton principal),
+  `image` (capture facultative), `accent` (blue, cyan, violet, green, orange).
+- **Lien sans `href`** : `{ label, ask }` ouvre le formulaire de contact prérempli.
+- **Mots surlignés** dans `about.paragraphs` : entourez-les d'astérisques, `*spécifier avant de coder.*`
+- **Sections facultatives** : `now.past`, `moreProjects`, `stats` se masquent si vidés
+  (la carte de stats se masque aussi si l'image ne se charge pas).
 
 `src/config/portfolio.ts` vérifie et type ces données. Si le fichier est absent ou mal formé,
 le site affiche un message qui indique le champ en cause au lieu d'une page blanche.
 
-## Architecture (reprise du site-commune)
+## Architecture
 
 ```
 src/
 ├── config/portfolio.ts   # lecture + validation de public/data/portfolio.js
 ├── lib/
-│   ├── motion.ts         # GSAP + ScrollTrigger + Lenis, mouvement réduit, scrollToId
+│   ├── motion.ts         # GSAP + ScrollTrigger + Lenis, mouvement réduit, scrollToId, revealTitle
 │   └── utils.ts          # cn()
-├── components/           # briques réutilisables (icon, brand, roll-link, split-letters,
-│                         #   scroll-text-reveal, progress-rail, project-visual)
+├── components/           # icon, brand, waves (vagues de l'en-tête), typing (lignes tapées),
+│                         #   section-title, roll-link, scroll-text-reveal, progress-rail
 ├── sections/             # un fichier par chapitre, dans l'ordre de App.tsx
-│   ├── preloader.tsx     # compteur 000→100, rideau
-│   ├── hero.tsx          # nom géant qui explose au défilement (épinglé)
-│   ├── about.tsx         # intro révélée au scroll, faits, portrait, compétences
-│   ├── tools-marquee.tsx # bandeau d'outils
-│   ├── projects.tsx      # cartes empilées qui se tassent
-│   ├── method.tsx        # méthode spec-first, ligne lumineuse
-│   └── contact-footer.tsx# formulaire mailto + pied de page plein écran
+│   ├── hero.tsx          # bandeau « nuit » : nom, accroche, lignes tapées, liens
+│   ├── about.tsx         # Qui suis-je ? (texte révélé au scroll + fenêtre whoami / photo)
+│   ├── now.tsx           # En ce moment
+│   ├── stack.tsx         # stack par domaine + bandeau défilant
+│   ├── projects.tsx      # projets phares en grille, chiffres qui comptent
+│   ├── method.tsx        # méthode spec-first en pipeline
+│   ├── stats.tsx         # carte de statistiques GitHub
+│   └── contact-footer.tsx# formulaire mailto + pied de page « nuit »
 ├── App.tsx
-└── index.css             # charte émeraude & verre (clair + sombre automatique)
+└── index.css             # charte « nuit & code » (clair + sombre automatique)
 ```
 
 ## Formulaire de contact
