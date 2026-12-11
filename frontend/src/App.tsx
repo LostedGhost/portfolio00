@@ -10,6 +10,7 @@ import { Stats } from '@/sections/stats'
 import { ContactFooter } from '@/sections/contact-footer'
 import { ProgressRail } from '@/components/progress-rail'
 import { site } from '@/config/portfolio'
+import { DreaBulle } from '@/components/drea-bulle'
 
 export default function App() {
   const reduced = useReducedMotion()
@@ -37,6 +38,7 @@ export default function App() {
         <Stats />
       </main>
       <ContactFooter />
+      <DreaBulle />
     </>
   )
 }
