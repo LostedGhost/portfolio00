@@ -22,12 +22,12 @@ export function ProgressRail() {
   }, [])
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
-      <div className="glass flex items-center gap-3 rounded-full py-1.5 pl-3.5 pr-2.5">
-        <span className="font-display text-[11px] font-semibold text-head">{chapters[current]}</span>
+    <div aria-hidden="true" className="pointer-events-none fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 2xl:block">
+      <div className="card flex items-center gap-3 rounded-full py-1.5 pl-3.5 pr-2.5">
+        <span className="font-mono text-[11px] text-head">{chapters[current]}</span>
         <div className="flex flex-col gap-1.5">
           {chapters.map((c, i) => (
-            <span key={c} className={cn('block h-px w-3 origin-right bg-head transition-transform duration-500', i === current ? 'scale-x-[2.6]' : 'opacity-40')} />
+            <span key={c} className={cn('block h-px w-3 origin-right bg-blue transition-transform duration-500', i === current ? 'scale-x-[2.6]' : 'opacity-40')} />
           ))}
         </div>
       </div>

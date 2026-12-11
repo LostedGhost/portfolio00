@@ -41,7 +41,7 @@ export function ScrollTextReveal({ text, className }: Props) {
       {words.map(({ w, em }, i) => (
         <span key={i} aria-hidden="true">
           <span data-unit className={cn('inline-block will-change-[filter,opacity]', em && 'em-mark')}>{w}</span>
-          {i < words.length - 1 && ' '}
+          {i < words.length - 1 && (em && words[i + 1].em ? <span className="em-mark"> </span> : ' ')}
         </span>
       ))}
     </p>

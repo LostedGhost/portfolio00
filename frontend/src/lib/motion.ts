@@ -64,3 +64,11 @@ export function onAnchorClick(e: React.MouseEvent<HTMLAnchorElement>) {
   scrollToId(href.slice(1))
   history.replaceState(null, '', href)
 }
+
+/** Entrée des mots d'un SectionTitle (à appeler dans un useGSAP scopé). */
+export function revealTitle() {
+  gsap.from('[data-title] [data-word]', {
+    yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.05,
+    scrollTrigger: { trigger: '[data-title]', start: 'top 85%' },
+  })
+}
