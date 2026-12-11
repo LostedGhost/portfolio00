@@ -2,7 +2,7 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { Icon } from '@/components/icon'
 import { dreaActive } from '@/lib/drea'
 
-// La fenêtre (et Turnstile) ne se chargent qu'au premier clic : rien ne pèse sur la page avant.
+// La fenêtre ne se charge qu'au premier clic : rien ne pèse sur la page avant.
 const DreaFenetre = lazy(() => import('@/components/drea-fenetre'))
 
 /** Bulle discrète « Demandez à Dréa » (UC-26) : rien ne s'ouvre ni ne s'affiche sans clic du visiteur. */

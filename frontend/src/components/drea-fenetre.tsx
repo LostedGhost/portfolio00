@@ -20,16 +20,15 @@ export default function DreaFenetre({ onFermer }: { onFermer: () => void }) {
   const [confirmerEffacement, setConfirmerEffacement] = useState(false)
   const [accord, setAccord] = useState(false)
   const dialogue = useRef<HTMLDivElement>(null)
-  const defi = useRef<HTMLDivElement>(null)
   const fil = useRef<HTMLDivElement>(null)
   const saisie = useRef<HTMLTextAreaElement>(null)
 
-  // Ouverture : session (Turnstile si besoin), puis reprise du fil des dernières 24 h.
+  // Ouverture : session, puis reprise du fil des dernières 24 h.
   useEffect(() => {
     let actif = true
     ;(async () => {
       try {
-        const accueil = await ouvrirSession(defi.current!)
+        const accueil = await ouvrirSession()
         const repris = await lireFil()
         if (!actif) return
         setMessages([{ role: 'drea', texte: accueil }, ...repris.messages])
@@ -169,7 +168,6 @@ export default function DreaFenetre({ onFermer }: { onFermer: () => void }) {
             ))}
           </p>
         )}
-        <div ref={defi} />
 
         {fiche && (
           <form onSubmit={transmettre} className="space-y-2 rounded-xl border border-line bg-surface p-3 text-sm" aria-label="Être recontacté par Ludel">

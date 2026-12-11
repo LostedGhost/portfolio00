@@ -1,13 +1,11 @@
 /**
  * Client de Dréa, l'assistante IA de Ludel (UC-26, contrat § 15 du dépôt de Dréa).
- * Rien n'est appelé avant que le visiteur ouvre la fenêtre ; Turnstile n'est chargé qu'à ce moment.
+ * Rien n'est appelé avant que le visiteur ouvre la fenêtre (Turnstile retiré le 2026-12-11).
  */
 
 export const DREA_URL = (import.meta.env.VITE_DREA_URL as string | undefined)?.replace(/\/$/, '') || 'https://drea.topanoulucio.workers.dev'
-/** Clé de site Turnstile du widget « drea-portfolio » : publique par nature (le secret reste dans le Worker). */
-export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ?? '0x4AAAAAAGq95tkZIRypaFQW'
-/** Clé vide (VITE_TURNSTILE_SITE_KEY="") : la bulle n'apparaît pas (fonction désactivée). */
-export const dreaActive = TURNSTILE_SITE_KEY.length > 0
+/** VITE_DREA_ACTIVE="false" cache la bulle (fonction désactivée). */
+export const dreaActive = import.meta.env.VITE_DREA_ACTIVE !== 'false'
 
 const CLE_SESSION = 'drea-portfolio'
 
@@ -74,55 +72,10 @@ async function appeler<T>(methode: string, chemin: string, corps?: unknown): Pro
   return donnees as T
 }
 
-// ─── Turnstile (chargé au premier clic) ─────────────────────────────────────
-
-interface Turnstile {
-  render(el: HTMLElement, options: Record<string, unknown>): string
-  remove(id: string): void
-}
-declare global {
-  interface Window { turnstile?: Turnstile }
-}
-
-let chargement: Promise<Turnstile> | null = null
-function chargerTurnstile(): Promise<Turnstile> {
-  chargement ??= new Promise((resoudre, rejeter) => {
-    if (window.turnstile) return resoudre(window.turnstile)
-    const script = document.createElement('script')
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-    script.async = true
-    script.onload = () => (window.turnstile ? resoudre(window.turnstile) : rejeter(new Error('turnstile')))
-    script.onerror = () => {
-      chargement = null
-      rejeter(new Error('turnstile'))
-    }
-    document.head.appendChild(script)
-  })
-  return chargement
-}
-
-/** Défi Turnstile dans `conteneur` (visible seulement si une interaction est nécessaire). */
-async function jetonTurnstile(conteneur: HTMLElement): Promise<string> {
-  const turnstile = await chargerTurnstile()
-  return new Promise((resoudre, rejeter) => {
-    const id = turnstile.render(conteneur, {
-      sitekey: TURNSTILE_SITE_KEY,
-      appearance: 'interaction-only',
-      action: 'drea-portfolio',
-      language: 'fr',
-      callback: (jeton: string) => {
-        resoudre(jeton)
-        setTimeout(() => turnstile.remove(id), 0)
-      },
-      'error-callback': () => rejeter(new ErreurDrea(403, 'La vérification anti-robot a échoué. Rechargez la page et réessayez.')),
-    })
-  })
-}
-
 // ─── API ────────────────────────────────────────────────────────────────────
 
 /** Ouvre (ou reprend) la session ; renvoie le message d'accueil. */
-export async function ouvrirSession(conteneurDefi: HTMLElement): Promise<string> {
+export async function ouvrirSession(): Promise<string> {
   if (session()) {
     try {
       const r = await appeler<{ accueil: string } & Session>('POST', 'session', {})
@@ -133,8 +86,7 @@ export async function ouvrirSession(conteneurDefi: HTMLElement): Promise<string>
       if (!(e instanceof ErreurDrea) || e.statut !== 401) throw e
     }
   }
-  const turnstile = await jetonTurnstile(conteneurDefi)
-  const r = await appeler<{ accueil: string } & Session>('POST', 'session', { turnstile })
+  const r = await appeler<{ accueil: string } & Session>('POST', 'session', {})
   sessionMemoire = { jeton: r.jeton, expire_le: r.expire_le }
   ecrireSession(sessionMemoire)
   return r.accueil
