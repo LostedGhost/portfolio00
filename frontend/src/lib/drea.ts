@@ -4,8 +4,9 @@
  */
 
 export const DREA_URL = (import.meta.env.VITE_DREA_URL as string | undefined)?.replace(/\/$/, '') || 'https://drea.topanoulucio.workers.dev'
-export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ?? ''
-/** Sans clé Turnstile, la bulle n'apparaît pas (fonction désactivée). */
+/** Clé de site Turnstile du widget « drea-portfolio » : publique par nature (le secret reste dans le Worker). */
+export const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ?? '0x4AAAAAAGq95tkZIRypaFQW'
+/** Clé vide (VITE_TURNSTILE_SITE_KEY="") : la bulle n'apparaît pas (fonction désactivée). */
 export const dreaActive = TURNSTILE_SITE_KEY.length > 0
 
 const CLE_SESSION = 'drea-portfolio'
